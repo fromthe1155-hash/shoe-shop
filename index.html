@@ -134,7 +134,7 @@ body.admin .capedit{display:flex}
     w:{label:"Women 36–41",min:36,max:41},
     m:{label:"Men 40–45",min:40,max:45},
 	s:{label:"Men 50–60",min:50,max:60}
-	
+	 
   };
   var defaults=[
     {id:1,name:"Cloud Fleece",cat:"w",colors:["Pink","Grey","Black"],price:18,desc:"Plush fleece with a thick, soft sole.",img:"",emoji:"🥿"},
@@ -285,7 +285,7 @@ body.admin .capedit{display:flex}
   };
 
   var CKEY="slipper-shop-caps";
-  var defCaps=[{id:1,pos:"top",title:"🌸 NAK JANA PENDAPATAN DARI RUMAH?",text:"Kami ada peluang menarik untuk para ibu, suri rumah, blogger dan sesiapa sahaja yang ingin memulakan perniagaan sendiri! ❤️\n\n**🥿 Apa yang kami tawarkan?**\n- Pelbagai pilihan selipar yang cantik dan selesa.\n- Harga borong yang menarik.\n- Peluang memulakan perniagaan kecil dengan modal yang rendah.\n- Peluang menjual produk melalui Facebook, TikTok, Instagram dan WhatsApp.\n\n👩‍👧 Anda seorang ibu yang banyak menghabiskan masa di rumah?\n📱 Anda seorang blogger atau ingin mencuba bidang jualan online?\n💼 Anda belum mempunyai pekerjaan tetapi mempunyai keinginan untuk menjana pendapatan sendiri?\n\nMungkin inilah peluang yang anda cari!\n\nAnda tidak perlu mempunyai pengalaman luas atau kedai sendiri. Mulakan secara kecil-kecilan, kembangkan perniagaan anda sedikit demi sedikit dan bina sumber pendapatan sendiri!\n\n📩 Whatsapp kami untuk mengetahui lebih lanjut dan melihat pelbagai pilihan yang kami tawarkan.\n[whatsapp]\n\n**✨ PERNIAGAAN KECIL ANDA BOLEH BERMULA HARI INI! ❤️**"}];
+  var defCaps=[{id:1,pos:"top",title:"shooz.comalaysia",text:""}];
   var caps=loadCaps(),capEditId=null;
   function loadCaps(){try{var x=localStorage.getItem(CKEY);if(x)return JSON.parse(x)}catch(e){}return defCaps.slice()}
   function saveCaps(){try{localStorage.setItem(CKEY,JSON.stringify(caps))}catch(e){alert("Could not save.")}}
