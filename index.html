@@ -286,7 +286,7 @@ body.admin .capedit{display:flex}
   };
 
   var CKEY="slipper-shop-caps";
-  var defCaps=[{id:1,pos:"top",title:"shooz.comalaysia",text:""}];
+  var defCaps=[{id:1,pos:"top",title:"shooz.comalaysia",text:"big car"}];
   var caps=loadCaps(),capEditId=null;
   function loadCaps(){try{var x=localStorage.getItem(CKEY);if(x)return JSON.parse(x)}catch(e){}return defCaps.slice()}
   function saveCaps(){try{localStorage.setItem(CKEY,JSON.stringify(caps))}catch(e){alert("Could not save.")}}
