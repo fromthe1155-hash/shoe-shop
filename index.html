@@ -144,7 +144,7 @@ body.admin .capedit{display:flex}
   const SUPABASE_URL = "https://vfymycnbfaopvzxtykio.supabase.co";
   const SUPABASE_KEY = "sb_publishable_fjKiNtLHlORoInMQuJmmlg_3Qbjunx0";
   const OWNER_ID = "735430d4-09c9-47d0-ba7d-2037982b5792";
-  const BUCKET = "product-storage";
+  const BUCKET = "product-images";
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
   var CATS={
@@ -234,10 +234,21 @@ body.admin .capedit{display:flex}
       closeUl();para.push(inl(q));
     });flush();closeUl();return out;
   }
-  function mapRow(r){return {id:r.id,name:r.name,cat:r.category||"w",colors:Array.isArray(r.color)?r.color:[],price:Number(r.price||0),desc:r.description||"",img:r.image_url||"",emoji:"🥿"}}
+  function mapRow(r){
+  return {
+    id:r.id,
+    name:r.name,
+    cat:r.category||"w",
+    colors:Array.isArray(r.colors)?r.colors:[],
+    price:Number(r.price||0),
+    desc:r.description||"",
+    img:r.image_url||"",
+    emoji:"🥿"
+  };
+}
   async function loadProducts(){
     say("Loading products from the shop database…");
-    var result=await db.from("products").select("id,name,category,color,price,description,image_url").order("id",{ascending:true});
+    var result=await db.from("products").select("id,name,category,colors,price,description,image_url").order("id",{ascending:true});
     if(result.error){console.error(result.error);say("Could not load products: "+result.error.message);return}
     products=(result.data||[]).map(mapRow);render();say("");
   }
@@ -280,7 +291,7 @@ body.admin .capedit{display:flex}
     var btn=$("save");btn.disabled=true;btn.textContent="Saving…";
     try{
       var imageUrl=await uploadImage($("fImg").files[0]);
-      var row={name:name,category:$("fCat").value,color:formColors.slice(),price:parseFloat($("fPrice").value)||0,description:$("fDesc").value.trim(),image_url:imageUrl||null};
+      var row={name:name,category:$("fCat").value,colors:formColors.slice(),price:parseFloat($("fPrice").value)||0,description:$("fDesc").value.trim(),image_url:imageUrl||null};
       var result;
       if(editId)result=await db.from("products").update(row).eq("id",editId).select().single();
       else result=await db.from("products").insert(row).select().single();
