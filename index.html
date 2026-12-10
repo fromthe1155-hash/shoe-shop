@@ -154,7 +154,12 @@ body.admin .capedit{display:flex}
     l:[[18,23],[21,26],[24,29],[26,31],[30,35]],
     r:[[16,23],[21,26],[24,29],[26,31],[30,35]]
   };
-  
+  // k1–k3 are your old kids categories, kept so existing products don't break
+  var CATS={
+    k1:{label:"Kids 18–23",min:18,max:23,v:"old"},
+    k2:{label:"Kids 24–29",min:24,max:29,v:"old"},
+    k3:{label:"Kids 30–35",min:30,max:35,v:"old"}
+  };
   Object.keys(SIZES).forEach(function(v){
     SIZES[v].forEach(function(s){
       CATS[v+s[0]]={label:"Kids "+KIDS[v]+" "+s[0]+"–"+s[1],min:s[0],max:s[1],v:v};
