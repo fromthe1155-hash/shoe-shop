@@ -66,7 +66,7 @@ body.admin .capedit{display:flex}
 </head>
 <body>
 <header>
-  <h1 id="hTitle">Footwear Wholesale</h1>
+  <h1 id="hTitle">FOOTWEAR WHOLESALE</h1>
   <p id="hSub">Slippers for kids, women and men. Pick a size and color, then order on WhatsApp.</p>
 </header>
 <main>
@@ -195,7 +195,7 @@ body.admin .capedit{display:flex}
     try{localStorage.setItem("slipper-shop-wa",v)}catch(e){}
     return v;
   }
-  function loadCaps(){try{var x=localStorage.getItem("slipper-shop-caps");if(x)return JSON.parse(x)}catch(e){}return [{id:1,pos:"top",title:"",text:"big car"}]}
+  function loadCaps(){try{var x=localStorage.getItem("slipper-shop-caps");if(x)return JSON.parse(x)}catch(e){}return [{id:1,pos:"top",title:"FOOTWEAR WHOLESALE",text:"ALL KINDS OF FOOTWEAR"}]}
   var caps=loadCaps(),capEditId=null;
   function saveCaps(){try{localStorage.setItem("slipper-shop-caps",JSON.stringify(caps))}catch(e){alert("Could not save captions in this browser.")}}
   function applyH(h){if(!h)return;$("hTitle").textContent=h.t;$("hSub").textContent=h.s;document.title=h.t}
