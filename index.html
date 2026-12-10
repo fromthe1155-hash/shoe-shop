@@ -166,9 +166,10 @@ body.admin .capedit{display:flex}
     });
   });
   CATS.w={label:"Women 36–40",min:36,max:40};
-  CATS.n={label:"Women 40-45",min:40,max:45};
+  CATS.w2={label:"Women 40–45",min:40,max:45};
   CATS.m={label:"Men 40–45",min:40,max:45};
   CATS.s={label:"Men 45–50",min:45,max:50};
+  CATS.m2={label:"Men 90–100",min:90,max:100};
   var PAL=[["Black","#000000"],["White","#ffffff"],["Grey","#808080"],["Light Grey","#c8c8c8"],["Charcoal","#36454f"],["Silver","#c0c0c0"],["Cream","#fffdd0"],["Beige","#d9c3a0"],["Tan","#c19a6b"],["Brown","#7b4a2d"],["Dark Brown","#4a2c1a"],["Khaki","#b5a642"],["Red","#d62828"],["Maroon","#800000"],["Burgundy","#6d1a36"],["Orange","#f77f00"],["Peach","#ffcba4"],["Coral","#ff6f61"],["Yellow","#ffd60a"],["Mustard","#d9a21b"],["Gold","#d4af37"],["Lime","#a4de02"],["Green","#2e8b57"],["Olive","#6b8e23"],["Mint","#98ffcc"],["Teal","#008080"],["Turquoise","#30d5c8"],["Sky Blue","#87ceeb"],["Blue","#1d4ed8"],["Navy","#14213d"],["Purple","#7b2cbf"],["Lavender","#c3a6e8"],["Pink","#ff8fab"],["Hot Pink","#ff1493"],["Rose","#e5989b"],["Magenta","#c2185b"]];
 
   var products=[],cart=[],editId=null,currentImageUrl="",admin=false,filter="all",formColors=[];
@@ -219,7 +220,7 @@ body.admin .capedit{display:flex}
     var v=KIDS[filter]?filter:(cur&&KIDS[cur.v]?cur.v:"");
     var kids=filter==="kids"||v!=="";
     var h=tabRow(tabBtn("all","All",filter==="all")+tabBtn("kids","Kids",kids)+
-      ["w","m","s"].map(k=>tabBtn(k,CATS[k].label,filter===k)).join(""));
+      ["w","w2","m","s","m2"].map(k=>tabBtn(k,CATS[k].label,filter===k)).join(""));
     if(kids)h+=tabRow(Object.keys(KIDS).map(k=>tabBtn(k,KIDS[k],v===k)).join(""));
     if(v)h+=tabRow(SIZES[v].map(s=>tabBtn(v+s[0],"Size "+s[0]+"–"+s[1],filter===v+s[0])).join(""));
     $("tabs").className="";
