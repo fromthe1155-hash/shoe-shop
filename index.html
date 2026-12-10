@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SHOOZ.COMALAYSIA</title>
+<title>Footwear Wholesale</title>
 <style>
 :root{--bg:#f3efe8;--card:#fffdf9;--ink:#000;--mute:#7a6f66;--acc:#f54927;--line:#ddd5c9;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1a17;--card:#27231f;--ink:#fff;--mute:#a89d92;--acc:#f54927;--line:#3a342e}}
@@ -147,11 +147,26 @@ body.admin .capedit{display:flex}
   const BUCKET = "product-images";
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-  var CATS={
-    k1:{label:"Kids 18–23",min:18,max:23}, k2:{label:"Kids 24–29",min:24,max:29},
-    k3:{label:"Kids 30–35",min:30,max:35}, w:{label:"Women 36–41",min:36,max:41},
-    m:{label:"Men 40–45",min:40,max:45}, s:{label:"Men 45–50",min:45,max:50}
+  var KIDS={b:"Bunyi / Beep Beep",l:"Light",r:"Reguler"};
+  var SIZES={
+    b:[[16,21],[20,25]],
+    l:[[18,23],[21,26],[24,29],[26,31],[30,35]],
+    r:[[16,23],[21,26],[24,29],[26,31],[30,35]]
   };
+  // k1–k3 are your old kids categories, kept so existing products don't break
+  var CATS={
+    k1:{label:"Kids 18–23",min:18,max:23,v:"old"},
+    k2:{label:"Kids 24–29",min:24,max:29,v:"old"},
+    k3:{label:"Kids 30–35",min:30,max:35,v:"old"}
+  };
+  Object.keys(SIZES).forEach(function(v){
+    SIZES[v].forEach(function(s){
+      CATS[v+s[0]]={label:"Kids "+KIDS[v]+" "+s[0]+"–"+s[1],min:s[0],max:s[1],v:v};
+    });
+  });
+  CATS.w={label:"Women 36–41",min:36,max:41};
+  CATS.m={label:"Men 40–45",min:40,max:45};
+  CATS.s={label:"Men 45–50",min:45,max:50};
   var PAL=[["Black","#000000"],["White","#ffffff"],["Grey","#808080"],["Light Grey","#c8c8c8"],["Charcoal","#36454f"],["Silver","#c0c0c0"],["Cream","#fffdd0"],["Beige","#d9c3a0"],["Tan","#c19a6b"],["Brown","#7b4a2d"],["Dark Brown","#4a2c1a"],["Khaki","#b5a642"],["Red","#d62828"],["Maroon","#800000"],["Burgundy","#6d1a36"],["Orange","#f77f00"],["Peach","#ffcba4"],["Coral","#ff6f61"],["Yellow","#ffd60a"],["Mustard","#d9a21b"],["Gold","#d4af37"],["Lime","#a4de02"],["Green","#2e8b57"],["Olive","#6b8e23"],["Mint","#98ffcc"],["Teal","#008080"],["Turquoise","#30d5c8"],["Sky Blue","#87ceeb"],["Blue","#1d4ed8"],["Navy","#14213d"],["Purple","#7b2cbf"],["Lavender","#c3a6e8"],["Pink","#ff8fab"],["Hot Pink","#ff1493"],["Rose","#e5989b"],["Magenta","#c2185b"]];
 
   var products=[],cart=[],editId=null,currentImageUrl="",admin=false,filter="all",formColors=[];
@@ -194,17 +209,27 @@ body.admin .capedit{display:flex}
   $("allCol").onclick=function(){formColors=PAL.map(c=>({n:c[0],h:c[1]}));renderPal()};
   $("noCol").onclick=function(){formColors=[];renderPal()};
   $("cAdd").onclick=function(){var h=$("cHex").value,n=$("cName").value.trim()||h;if(!formColors.some(x=>x.n===n))formColors.push({n:n,h:h});$("cName").value="";renderPal()};
-  $("fCat").innerHTML=Object.keys(CATS).map(k=>'<option value="'+k+'">'+CATS[k].label+'</option>').join("");
-
+  $("fCat").innerHTML=Object.keys(CATS).map(k=>'<option value="'+k+'">'+CATS[k].label+(CATS[k].v==="old"?" (old, please change)":"")+'</option>').join("");
+  function tabBtn(f,text,on){return '<button data-f="'+f+'" class="'+(on?"on":"")+'">'+text+'</button>'}
+  function tabRow(h){return '<div class="tabs">'+h+'</div>'}
   function renderTabs(){
-    var h='<button data-f="all" class="'+(filter==="all"?"on":"")+'">All</button>';
-    Object.keys(CATS).forEach(k=>{h+='<button data-f="'+k+'" class="'+(filter===k?"on":"")+'">'+CATS[k].label+'</button>'});
+    var cur=CATS[filter];
+    var v=KIDS[filter]?filter:(cur&&KIDS[cur.v]?cur.v:"");
+    var kids=filter==="kids"||v!=="";
+    var h=tabRow(tabBtn("all","All",filter==="all")+tabBtn("kids","Kids",kids)+
+      ["w","m","s"].map(k=>tabBtn(k,CATS[k].label,filter===k)).join(""));
+    if(kids)h+=tabRow(Object.keys(KIDS).map(k=>tabBtn(k,KIDS[k],v===k)).join(""));
+    if(v)h+=tabRow(SIZES[v].map(s=>tabBtn(v+s[0],"Size "+s[0]+"–"+s[1],filter===v+s[0])).join(""));
+    $("tabs").className="";
     $("tabs").innerHTML=h;
   }
-  $("tabs").onclick=function(e){var f=e.target.dataset.f;if(f){filter=f;render()}};
+  $("tabs").onclick=function(e){var b=e.target.closest("button");if(b){filter=b.dataset.f;render()}};
   function render(){
     renderTabs();renderCaps();
-    var list=products.filter(p=>filter==="all"||p.cat===filter);
+    var list=products.filter(function(p){
+      var c=CATS[p.cat]||CATS.w;
+      return filter==="all"||p.cat===filter||(filter==="kids"&&c.v)||c.v===filter;
+    });
     $("grid").innerHTML=list.length?list.map(function(p){
       var c=CATS[p.cat]||CATS.w,sizes="";
       for(var s=c.min;s<=c.max;s++)sizes+='<option>'+s+'</option>';
