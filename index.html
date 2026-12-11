@@ -121,6 +121,7 @@ body.admin .capedit{display:flex}
   <div class="pal" id="pal"></div>
   <div class="pal"><button type="button" id="allCol">Select all</button><button type="button" id="noCol">Clear</button></div>
   <div class="pal" style="align-items:center"><input id="cHex" type="color" value="#ff0000" style="width:46px;height:40px;padding:2px;margin:0" aria-label="Pick any color"><input id="cName" placeholder="Custom color name" style="flex:1;min-width:120px;margin:0"><button type="button" id="cAdd">Add color</button></div>
+    <div class="pal" style="align-items:center"><input id="cText" placeholder="Text option (no color)" style="flex:1;min-width:120px;margin:0"><button type="button" id="tAdd">Add text</button></div>
   <div class="chips" id="picked" style="margin-top:10px"></div>
   <label>Price (RM)<input id="fPrice" type="number" min="0" step="0.01"></label>
   <label>Description<textarea id="fDesc" rows="2"></textarea></label>
@@ -204,13 +205,15 @@ body.admin .capedit{display:flex}
 
   function renderPal(){
     $("pal").innerHTML=PAL.map(function(c,i){var on=formColors.some(x=>x.n===c[0]);return '<button type="button" class="sw'+(on?' on':'')+'" data-i="'+i+'" title="'+c[0]+'" aria-label="'+c[0]+'" aria-pressed="'+on+'" style="background:'+c[1]+'"></button>'}).join("");
-    $("picked").innerHTML=formColors.length?formColors.map(function(c,i){return '<span class="chip"><span class="dot" style="background:'+esc(c.h)+'"></span>'+esc(c.n)+' <button type="button" data-x="'+i+'" aria-label="Remove '+esc(c.n)+'" style="padding:0 4px;border:0;background:none;color:inherit">✕</button></span>'}).join(""):'<span class="note">No colors chosen yet.</span>';
+    $("picked").innerHTML=formColors.length?formColors.map(function(c,i){return '<span class="chip"><span class="chip">'+dot(c.h)+esc(c.n)+' <button type="button" data-x="'+i+'" aria-label="Remove '+esc(c.n)+'" style="padding:0 4px;border:0;background:none;color:inherit">✕</button></span>'}).join(""):'<span class="note">No colors chosen yet.</span>';
   }
   $("pal").onclick=function(e){var t=e.target.closest("button");if(!t)return;var c=PAL[+t.dataset.i],k=formColors.findIndex(x=>x.n===c[0]);if(k>=0)formColors.splice(k,1);else formColors.push({n:c[0],h:c[1]});renderPal()};
   $("picked").onclick=function(e){var x=e.target.dataset.x;if(x!==undefined){formColors.splice(+x,1);renderPal()}};
   $("allCol").onclick=function(){formColors=PAL.map(c=>({n:c[0],h:c[1]}));renderPal()};
   $("noCol").onclick=function(){formColors=[];renderPal()};
   $("cAdd").onclick=function(){var h=$("cHex").value,n=$("cName").value.trim()||h;if(!formColors.some(x=>x.n===n))formColors.push({n:n,h:h});$("cName").value="";renderPal()};
+    $("tAdd").onclick=function(){var n=$("cText").value.trim();if(!n)return;if(!formColors.some(x=>x.n===n))formColors.push({n:n,h:""});$("cText").value="";renderPal()};
+  function dot(h){return h?'<span class="dot" style="background:'+esc(h)+'"></span>':''}
   $("fCat").innerHTML=Object.keys(CATS).map(k=>'<option value="'+k+'">'+CATS[k].label+(CATS[k].v==="old"?" (old, please change)":"")+'</option>').join("");
   function tabBtn(f,text,on){return '<button data-f="'+f+'" class="'+(on?"on":"")+'">'+text+'</button>'}
   function tabRow(h){return '<div class="tabs">'+h+'</div>'}
@@ -235,7 +238,7 @@ body.admin .capedit{display:flex}
     $("grid").innerHTML=list.length?list.map(function(p){
       var c=CATS[p.cat]||CATS.w,sizes="";
       for(var s=c.min;s<=c.max;s++)sizes+='<option>'+s+'</option>';
-      var colors=(p.colors||[]).map(nc).map(function(c,i){return '<button class="chip'+(i===0?" sel":"")+'" data-color="'+esc(c.n)+'"><span class="dot" style="background:'+esc(c.h)+'"></span>'+esc(c.n)+'</button>'}).join("");
+      var colors=(p.colors||[]).map(nc).map(function(c,i){return '<button class="chip'+(i===0?" sel":"")+'" data-color="'+esc(c.n)+'">'+dot(c.h)+esc(c.n)+'</button>'}).join("");
       var im=p.img?'style="background-image:url(&quot;'+esc(p.img)+'&quot;)"':'';
       return '<div class="card" data-id="'+esc(p.id)+'"><div class="img" '+im+'>'+(p.img?'':(p.emoji||"🥿"))+'</div><div class="body"><span class="tag">'+esc(c.label)+'</span><h3>'+esc(p.name)+'</h3><p>'+esc(p.desc||"")+'</p>'+(colors?'<div class="chips">'+colors+'</div>':'')+'<select aria-label="Size">'+sizes+'</select><div class="row"><span class="price">'+money(p.price)+'</span><button class="p" data-buy="1">Add to cart</button></div><div class="edit"><button data-edit="1">Edit</button><button data-del="1">Delete</button></div></div></div>';
     }).join(""):'<p class="note">'+(products.length?"No products in this category yet.":"No products have been added yet.")+'</p>';
