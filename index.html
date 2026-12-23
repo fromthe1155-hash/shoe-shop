@@ -85,7 +85,13 @@ body.admin .capedit{display:flex}
   <div class="grid" id="grid"></div>
   <div id="capBottom" style="margin-top:24px"></div>
   <p class="status" id="status" aria-live="polite"></p>
-    <div style="text-align:center;margin-top:30px"><button id="adminBtn2">Owner login</button></div>
+    <div style="text-align:center;margin-top:30px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+    <button id="addBtn2" class="p" style="display:none">Add product</button>
+    <button id="capBtn2" style="display:none">Add caption</button>
+    <button id="hdrBtn2" style="display:none">Edit header</button>
+    <button id="numBtn2" style="display:none">WhatsApp number</button>
+    <button id="adminBtn2">Owner login</button>
+  </div>
 </main>
 <button id="cart" class="p">Cart (0)</button>
 
@@ -183,7 +189,7 @@ body.admin .capedit{display:flex}
   function setAdmin(on){
     admin=!!on && window.__ownerVerified===true;
     document.body.classList.toggle("admin",admin);
-    ["addBtn","numBtn","capBtn","hdrBtn"].forEach(id=>$(id).style.display=admin?"inline-block":"none");
+    ["addBtn","numBtn","capBtn","hdrBtn","addBtn2","numBtn2","capBtn2","hdrBtn2"].forEach(id=>$(id).style.display=admin?"inline-block":"none");
     ["adminBtn","adminBtn2"].forEach(id=>$(id).textContent=admin?"Sign out":"Owner login");
     render();
   }
@@ -355,6 +361,7 @@ body.admin .capedit{display:flex}
     else{$("loginError").textContent="";$("loginDlg").showModal()}
   };
   $("adminBtn").onclick=adminToggle;$("adminBtn2").onclick=adminToggle;
+  ["addBtn","capBtn","hdrBtn","numBtn"].forEach(id=>{$(id+"2").onclick=()=>$(id).click()});
   $("loginSubmit").onclick=login;
   $("loginPassword").addEventListener("keydown",e=>{if(e.key==="Enter")login()});
   $("loginCancel").onclick=()=>$("loginDlg").close();
