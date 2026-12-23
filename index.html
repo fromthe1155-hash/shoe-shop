@@ -85,6 +85,7 @@ body.admin .capedit{display:flex}
   <div class="grid" id="grid"></div>
   <div id="capBottom" style="margin-top:24px"></div>
   <p class="status" id="status" aria-live="polite"></p>
+    <div style="text-align:center;margin-top:30px"><button id="adminBtn2">Owner login</button></div>
 </main>
 <button id="cart" class="p">Cart (0)</button>
 
@@ -183,7 +184,7 @@ body.admin .capedit{display:flex}
     admin=!!on && window.__ownerVerified===true;
     document.body.classList.toggle("admin",admin);
     ["addBtn","numBtn","capBtn","hdrBtn"].forEach(id=>$(id).style.display=admin?"inline-block":"none");
-    $("adminBtn").textContent=admin?"Sign out":"Owner login";
+    ["adminBtn","adminBtn2"].forEach(id=>$(id).textContent=admin?"Sign out":"Owner login");
     render();
   }
 
@@ -349,10 +350,11 @@ body.admin .capedit{display:flex}
     }catch(err){$("loginError").textContent=err.message||"Sign-in failed."}
     finally{$("loginSubmit").disabled=false}
   }
-  $("adminBtn").onclick=async function(){
+  async function adminToggle(){
     if(admin){await db.auth.signOut();window.__ownerVerified=false;setAdmin(false);say("Signed out.");}
     else{$("loginError").textContent="";$("loginDlg").showModal()}
   };
+  $("adminBtn").onclick=adminToggle;$("adminBtn2").onclick=adminToggle;
   $("loginSubmit").onclick=login;
   $("loginPassword").addEventListener("keydown",e=>{if(e.key==="Enter")login()});
   $("loginCancel").onclick=()=>$("loginDlg").close();
