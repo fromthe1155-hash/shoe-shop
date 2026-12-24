@@ -3,9 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>FOOTWEAR WHOLESALE</title>
+<title>SHOOZ.COMALAYSIA</title>
 <style>
-#tabs .tabs:first-child button{font-weight:800;text-transform:uppercase}
 :root{--bg:#f3efe8;--card:#fffdf9;--ink:#000;--mute:#7a6f66;--acc:#f54927;--line:#ddd5c9;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1a17;--card:#27231f;--ink:#fff;--mute:#a89d92;--acc:#f54927;--line:#3a342e}}
 *{box-sizing:border-box}
@@ -22,11 +21,14 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;margin-bottom:10px}
 .tabs button{white-space:nowrap;border-radius:99px}
 .tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#tabs .tabs:first-child button{font-weight:800;text-transform:uppercase}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.card.mv{cursor:grab;outline:2px dashed var(--acc);outline-offset:-2px}
+.card.drag{opacity:.35}
 .img{aspect-ratio:1;background:var(--line) center/cover;display:grid;place-items:center;font-size:64px}
 .body{padding:14px;display:flex;flex-direction:column;gap:8px;flex:1}
-.body h3{margin:0;font:700 1.15rem Times New Roman,serif}
+.body h3{margin:0;font:700 1.15rem Georgia,serif}
 .body p{margin:0;color:var(--mute);font-size:.92rem}
 .tag{font-size:.82rem;color:var(--acc);font-weight:700}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
@@ -66,12 +68,12 @@ body.admin .capedit{display:flex}
 </head>
 <body>
 <header>
-  <h1 id="hTitle">FOOTWEAR WHOLESALE</h1>
+  <h1 id="hTitle">SHOOZ.COMALASIA</h1>
   <p id="hSub">Slippers for kids, women and men. Pick a size and color, then order on WhatsApp.</p>
 </header>
 <main>
   <div id="capTop"></div>
-  <div class="tabs" id="tabs"></div>
+  <div id="tabs"></div>
   <div class="bar">
     <span class="note" id="hint">Loading products…</span>
     <div>
@@ -79,17 +81,19 @@ body.admin .capedit{display:flex}
       <button id="capBtn" style="display:none">Add caption</button>
       <button id="hdrBtn" style="display:none">Edit header</button>
       <button id="numBtn" style="display:none">WhatsApp number</button>
+      <button id="reorderBtn" style="display:none">Change product order</button>
       <button id="adminBtn">Owner login</button>
     </div>
   </div>
   <div class="grid" id="grid"></div>
   <div id="capBottom" style="margin-top:24px"></div>
   <p class="status" id="status" aria-live="polite"></p>
-    <div style="text-align:center;margin-top:30px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+  <div style="text-align:center;margin-top:30px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
     <button id="addBtn2" class="p" style="display:none">Add product</button>
     <button id="capBtn2" style="display:none">Add caption</button>
     <button id="hdrBtn2" style="display:none">Edit header</button>
     <button id="numBtn2" style="display:none">WhatsApp number</button>
+    <button id="reorderBtn2" style="display:none">Change product order</button>
     <button id="adminBtn2">Owner login</button>
   </div>
 </main>
@@ -128,7 +132,7 @@ body.admin .capedit{display:flex}
   <div class="pal" id="pal"></div>
   <div class="pal"><button type="button" id="allCol">Select all</button><button type="button" id="noCol">Clear</button></div>
   <div class="pal" style="align-items:center"><input id="cHex" type="color" value="#ff0000" style="width:46px;height:40px;padding:2px;margin:0" aria-label="Pick any color"><input id="cName" placeholder="Custom color name" style="flex:1;min-width:120px;margin:0"><button type="button" id="cAdd">Add color</button></div>
-    <div class="pal" style="align-items:center"><input id="cText" placeholder="Text option (no color)" style="flex:1;min-width:120px;margin:0"><button type="button" id="tAdd">Add text</button></div>
+  <div class="pal" style="align-items:center"><input id="cText" placeholder="Text option (no color)" style="flex:1;min-width:120px;margin:0"><button type="button" id="tAdd">Add text</button></div>
   <div class="chips" id="picked" style="margin-top:10px"></div>
   <label>Price (RM)<input id="fPrice" type="number" min="0" step="0.01"></label>
   <label>Description<textarea id="fDesc" rows="2"></textarea></label>
@@ -156,13 +160,13 @@ body.admin .capedit{display:flex}
   const BUCKET = "product-images";
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-  var KIDS={b:"Bunyi / Beep Beep (kids)",l:"Light (kids)",r:"Regular (kids)"};
+  var KIDS={b:"Bunyi / Beep Beep",l:"Light",r:"Reguler"};
   var SIZES={
     b:[[16,21],[20,25]],
     l:[[18,23],[21,26],[24,29],[26,31],[30,35]],
     r:[[16,23],[21,26],[24,29],[26,31],[30,35]]
   };
-  // k1–k3 are your old kids categories, kept so existing products don't break
+  // k1–k3 are the old kids categories, kept so existing products don't break
   var CATS={
     k1:{label:"Kids 18–23",min:18,max:23,v:"old"},
     k2:{label:"Kids 24–29",min:24,max:29,v:"old"},
@@ -173,23 +177,25 @@ body.admin .capedit{display:flex}
       CATS[v+s[0]]={label:"Kids "+KIDS[v]+" "+s[0]+"–"+s[1],min:s[0],max:s[1],v:v};
     });
   });
-  CATS.w={label:"Women 36–40",min:36,max:40};
+  CATS.w={label:"Women 36–41",min:36,max:41};
   CATS.w2={label:"Women 40–45",min:40,max:45};
   CATS.m={label:"Men 40–45",min:40,max:45};
-  CATS.m2={label:"Men 45–50",min:45,max:50};
+  CATS.s={label:"Men 45–50",min:45,max:50};
   var PAL=[["Black","#000000"],["White","#ffffff"],["Grey","#808080"],["Light Grey","#c8c8c8"],["Charcoal","#36454f"],["Silver","#c0c0c0"],["Cream","#fffdd0"],["Beige","#d9c3a0"],["Tan","#c19a6b"],["Brown","#7b4a2d"],["Dark Brown","#4a2c1a"],["Khaki","#b5a642"],["Red","#d62828"],["Maroon","#800000"],["Burgundy","#6d1a36"],["Orange","#f77f00"],["Peach","#ffcba4"],["Coral","#ff6f61"],["Yellow","#ffd60a"],["Mustard","#d9a21b"],["Gold","#d4af37"],["Lime","#a4de02"],["Green","#2e8b57"],["Olive","#6b8e23"],["Mint","#98ffcc"],["Teal","#008080"],["Turquoise","#30d5c8"],["Sky Blue","#87ceeb"],["Blue","#1d4ed8"],["Navy","#14213d"],["Purple","#7b2cbf"],["Lavender","#c3a6e8"],["Pink","#ff8fab"],["Hot Pink","#ff1493"],["Rose","#e5989b"],["Magenta","#c2185b"]];
 
-  var products=[],cart=[],editId=null,currentImageUrl="",admin=false,filter="all",formColors=[];
+  var products=[],cart=[],editId=null,currentImageUrl="",admin=false,filter="all",formColors=[],reorder=false,dragEl=null;
   var $=function(id){return document.getElementById(id)};
   var DEFAULT_NUM="601163692328";
   function say(message){$("status").textContent=message||""}
   function esc(t){var d=document.createElement("div");d.textContent=String(t==null?"":t);return d.innerHTML}
   function money(n){return "RM"+Number(n||0).toFixed(2)}
   function nc(c){return typeof c==="string"?{n:c,h:(PAL.find(x=>x[0]===c)||[c,"#999999"])[1]}:c}
+  function dot(h){return h?'<span class="dot" style="background:'+esc(h)+'"></span>':''}
   function setAdmin(on){
     admin=!!on && window.__ownerVerified===true;
+    if(!admin)reorder=false;
     document.body.classList.toggle("admin",admin);
-    ["addBtn","numBtn","capBtn","hdrBtn","addBtn2","numBtn2","capBtn2","hdrBtn2"].forEach(id=>$(id).style.display=admin?"inline-block":"none");
+    ["addBtn","numBtn","capBtn","hdrBtn","reorderBtn","addBtn2","numBtn2","capBtn2","hdrBtn2","reorderBtn2"].forEach(id=>$(id).style.display=admin?"inline-block":"none");
     ["adminBtn","adminBtn2"].forEach(id=>$(id).textContent=admin?"Sign out":"Owner login");
     render();
   }
@@ -204,7 +210,7 @@ body.admin .capedit{display:flex}
     try{localStorage.setItem("slipper-shop-wa",v)}catch(e){}
     return v;
   }
-  function loadCaps(){try{var x=localStorage.getItem("slipper-shop-caps");if(x)return JSON.parse(x)}catch(e){}return [{id:1,pos:"top",title:"FOOTWEAR WHOLESALE",text:"ALL KINDS OF FOOTWEAR"}]}
+  function loadCaps(){try{var x=localStorage.getItem("slipper-shop-caps");if(x)return JSON.parse(x)}catch(e){}return [{id:1,pos:"top",title:"shooz.comalaysia",text:"big car"}]}
   var caps=loadCaps(),capEditId=null;
   function saveCaps(){try{localStorage.setItem("slipper-shop-caps",JSON.stringify(caps))}catch(e){alert("Could not save captions in this browser.")}}
   function applyH(h){if(!h)return;$("hTitle").textContent=h.t;$("hSub").textContent=h.s;document.title=h.t}
@@ -212,16 +218,16 @@ body.admin .capedit{display:flex}
 
   function renderPal(){
     $("pal").innerHTML=PAL.map(function(c,i){var on=formColors.some(x=>x.n===c[0]);return '<button type="button" class="sw'+(on?' on':'')+'" data-i="'+i+'" title="'+c[0]+'" aria-label="'+c[0]+'" aria-pressed="'+on+'" style="background:'+c[1]+'"></button>'}).join("");
-    $("picked").innerHTML=formColors.length?formColors.map(function(c,i){return '<span class="chip"><span class="chip">'+dot(c.h)+esc(c.n)+' <button type="button" data-x="'+i+'" aria-label="Remove '+esc(c.n)+'" style="padding:0 4px;border:0;background:none;color:inherit">✕</button></span>'}).join(""):'<span class="note">No colors chosen yet.</span>';
+    $("picked").innerHTML=formColors.length?formColors.map(function(c,i){return '<span class="chip">'+dot(c.h)+esc(c.n)+' <button type="button" data-x="'+i+'" aria-label="Remove '+esc(c.n)+'" style="padding:0 4px;border:0;background:none;color:inherit">✕</button></span>'}).join(""):'<span class="note">No colors chosen yet.</span>';
   }
   $("pal").onclick=function(e){var t=e.target.closest("button");if(!t)return;var c=PAL[+t.dataset.i],k=formColors.findIndex(x=>x.n===c[0]);if(k>=0)formColors.splice(k,1);else formColors.push({n:c[0],h:c[1]});renderPal()};
   $("picked").onclick=function(e){var x=e.target.dataset.x;if(x!==undefined){formColors.splice(+x,1);renderPal()}};
   $("allCol").onclick=function(){formColors=PAL.map(c=>({n:c[0],h:c[1]}));renderPal()};
   $("noCol").onclick=function(){formColors=[];renderPal()};
   $("cAdd").onclick=function(){var h=$("cHex").value,n=$("cName").value.trim()||h;if(!formColors.some(x=>x.n===n))formColors.push({n:n,h:h});$("cName").value="";renderPal()};
-    $("tAdd").onclick=function(){var n=$("cText").value.trim();if(!n)return;if(!formColors.some(x=>x.n===n))formColors.push({n:n,h:""});$("cText").value="";renderPal()};
-  function dot(h){return h?'<span class="dot" style="background:'+esc(h)+'"></span>':''}
+  $("tAdd").onclick=function(){var n=$("cText").value.trim();if(!n)return;if(!formColors.some(x=>x.n===n))formColors.push({n:n,h:""});$("cText").value="";renderPal()};
   $("fCat").innerHTML=Object.keys(CATS).map(k=>'<option value="'+k+'">'+CATS[k].label+(CATS[k].v==="old"?" (old, please change)":"")+'</option>').join("");
+
   function tabBtn(f,text,on){return '<button data-f="'+f+'" class="'+(on?"on":"")+'">'+text+'</button>'}
   function tabRow(h){return '<div class="tabs">'+h+'</div>'}
   function renderTabs(){
@@ -229,7 +235,7 @@ body.admin .capedit{display:flex}
     var v=KIDS[filter]?filter:(cur&&KIDS[cur.v]?cur.v:"");
     var kids=filter==="kids"||v!=="";
     var h=tabRow(tabBtn("all","All",filter==="all")+tabBtn("kids","Kids",kids)+
-      ["w","w2","m","m2"].map(k=>tabBtn(k,CATS[k].label,filter===k)).join(""));
+      ["w","w2","m","s"].map(k=>tabBtn(k,CATS[k].label,filter===k)).join(""));
     if(kids)h+=tabRow(Object.keys(KIDS).map(k=>tabBtn(k,KIDS[k],v===k)).join(""));
     if(v)h+=tabRow(SIZES[v].map(s=>tabBtn(v+s[0],"Size "+s[0]+"–"+s[1],filter===v+s[0])).join(""));
     $("tabs").className="";
@@ -247,10 +253,11 @@ body.admin .capedit{display:flex}
       for(var s=c.min;s<=c.max;s++)sizes+='<option>'+s+'</option>';
       var colors=(p.colors||[]).map(nc).map(function(c,i){return '<button class="chip'+(i===0?" sel":"")+'" data-color="'+esc(c.n)+'">'+dot(c.h)+esc(c.n)+'</button>'}).join("");
       var im=p.img?'style="background-image:url(&quot;'+esc(p.img)+'&quot;)"':'';
-      return '<div class="card" data-id="'+esc(p.id)+'"><div class="img" '+im+'>'+(p.img?'':(p.emoji||"🥿"))+'</div><div class="body"><span class="tag">'+esc(c.label)+'</span><h3>'+esc(p.name)+'</h3><p>'+esc(p.desc||"")+'</p>'+(colors?'<div class="chips">'+colors+'</div>':'')+'<select aria-label="Size">'+sizes+'</select><div class="row"><span class="price">'+money(p.price)+'</span><button class="p" data-buy="1">Add to cart</button></div><div class="edit"><button data-edit="1">Edit</button><button data-del="1">Delete</button></div></div></div>';
+      return '<div class="card'+(reorder?' mv':'')+'" data-id="'+esc(p.id)+'"'+(reorder?' draggable="true"':'')+'><div class="img" '+im+'>'+(p.img?'':(p.emoji||"🥿"))+'</div><div class="body"><span class="tag">'+esc(c.label)+'</span><h3>'+esc(p.name)+'</h3><p>'+esc(p.desc||"")+'</p>'+(colors?'<div class="chips">'+colors+'</div>':'')+'<select aria-label="Size">'+sizes+'</select><div class="row"><span class="price">'+money(p.price)+'</span><button class="p" data-buy="1">Add to cart</button></div><div class="edit"><button data-edit="1">Edit</button><button data-del="1">Delete</button></div></div></div>';
     }).join(""):'<p class="note">'+(products.length?"No products in this category yet.":"No products have been added yet.")+'</p>';
     $("cart").textContent="Cart ("+cart.length+")";
-    $("hint").textContent=admin?"Owner mode: add, edit or delete products.":"";
+    ["reorderBtn","reorderBtn2"].forEach(id=>$(id).textContent=reorder?"Done ordering":"Change product order");
+    $("hint").textContent=admin?(reorder?"Drag a product to move it, then press Done ordering.":"Owner mode: add, edit or delete products."):"";
   }
   function renderCaps(){
     [["top","capTop"],["bottom","capBottom"]].forEach(function(g){
@@ -272,20 +279,21 @@ body.admin .capedit{display:flex}
     });flush();closeUl();return out;
   }
   function mapRow(r){
-  return {
-    id:r.id,
-    name:r.name,
-    cat:r.category||"w",
-    colors:Array.isArray(r.colors)?r.colors:[],
-    price:Number(r.price||0),
-    desc:r.description||"",
-    img:r.image_url||"",
-    emoji:"🥿"
-  };
-}
+    return {
+      id:r.id,
+      name:r.name,
+      cat:r.category||"w",
+      colors:Array.isArray(r.colors)?r.colors:[],
+      price:Number(r.price||0),
+      desc:r.description||"",
+      img:r.image_url||"",
+      emoji:"🥿",
+      pos:r.sort_order==null?null:Number(r.sort_order)
+    };
+  }
   async function loadProducts(){
     say("Loading products from the shop database…");
-    var result=await db.from("products").select("id,name,category,colors,price,description,image_url").order("id",{ascending:true});
+    var result=await db.from("products").select("id,name,category,colors,price,description,image_url,sort_order").order("sort_order",{ascending:true,nullsFirst:false}).order("id",{ascending:true});
     if(result.error){console.error(result.error);say("Could not load products: "+result.error.message);return}
     products=(result.data||[]).map(mapRow);render();say("");
   }
@@ -359,9 +367,9 @@ body.admin .capedit{display:flex}
   async function adminToggle(){
     if(admin){await db.auth.signOut();window.__ownerVerified=false;setAdmin(false);say("Signed out.");}
     else{$("loginError").textContent="";$("loginDlg").showModal()}
-  };
+  }
   $("adminBtn").onclick=adminToggle;$("adminBtn2").onclick=adminToggle;
-  ["addBtn","capBtn","hdrBtn","numBtn"].forEach(id=>{$(id+"2").onclick=()=>$(id).click()});
+  ["addBtn","capBtn","hdrBtn","numBtn","reorderBtn"].forEach(id=>{$(id+"2").onclick=()=>$(id).click()});
   $("loginSubmit").onclick=login;
   $("loginPassword").addEventListener("keydown",e=>{if(e.key==="Enter")login()});
   $("loginCancel").onclick=()=>$("loginDlg").close();
@@ -408,10 +416,42 @@ body.admin .capedit{display:flex}
   $("hdrBtn").onclick=function(){if(!admin)return;$("hdT").value=$("hTitle").textContent;$("hdS").value=$("hSub").textContent;$("hdrDlg").showModal()};
   $("hdCancel").onclick=()=>$("hdrDlg").close();
   $("hdSave").onclick=function(){
-    if(!admin)return;var h={t:$("hdT").value.trim()||"big car2",s:$("hdS").value.trim()};
+    if(!admin)return;var h={t:$("hdT").value.trim()||"SHOOZ.COMALAYSIA",s:$("hdS").value.trim()};
     try{localStorage.setItem("slipper-shop-header",JSON.stringify(h))}catch(e){}
     applyH(h);$("hdrDlg").close();
   };
+
+  $("reorderBtn").onclick=function(){if(admin){reorder=!reorder;render()}};
+  $("grid").addEventListener("dragstart",function(e){
+    var c=e.target.closest&&e.target.closest(".card.mv");
+    if(!c||!admin||!reorder)return;
+    dragEl=c;e.dataTransfer.effectAllowed="move";
+    try{e.dataTransfer.setData("text/plain",c.dataset.id)}catch(x){}
+    setTimeout(function(){c.classList.add("drag")},0);
+  });
+  $("grid").addEventListener("dragover",function(e){
+    if(!dragEl)return;e.preventDefault();
+    var over=e.target.closest(".card");if(!over||over===dragEl)return;
+    var kids=Array.prototype.slice.call($("grid").children);
+    if(kids.indexOf(dragEl)<kids.indexOf(over))over.after(dragEl);else over.before(dragEl);
+  });
+  $("grid").addEventListener("drop",function(e){if(dragEl)e.preventDefault()});
+  $("grid").addEventListener("dragend",function(){
+    if(!dragEl)return;dragEl.classList.remove("drag");dragEl=null;saveOrder();
+  });
+  async function saveOrder(){
+    var ids=Array.prototype.map.call($("grid").querySelectorAll(".card"),c=>c.dataset.id);
+    var vis=ids.map(id=>products.find(p=>String(p.id)===id)).filter(Boolean);
+    var slots=[];products.forEach((p,i)=>{if(vis.indexOf(p)>=0)slots.push(i)});
+    slots.forEach((s,k)=>{products[s]=vis[k]});
+    var changed=[];
+    products.forEach((p,i)=>{if(p.pos!==i+1){p.pos=i+1;changed.push(p)}});
+    if(!changed.length)return;
+    say("Saving order…");
+    var res=await Promise.all(changed.map(p=>db.from("products").update({sort_order:p.pos}).eq("id",p.id)));
+    var bad=res.find(r=>r.error);
+    say(bad?"Could not save order: "+bad.error.message:"Order saved.");
+  }
 
   db.auth.getSession().then(function(res){
     var user=res.data&&res.data.session&&res.data.session.user;
