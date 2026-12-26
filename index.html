@@ -163,7 +163,7 @@ body.admin .capedit{display:flex}
   var KIDS={b:"Bunyi / Beep Beep",l:"Light",r:"Reguler"};
   var SIZES={
     b:[[16,21],[15,20],[20,25]],
-    l:[[18,23],[15,20],[21,26],[24,29],[26,31],[30,35]],
+    l:[[18,23],[21,26],[24,29],[26,31],[30,35]],
     r:[[16,23],[21,26],[24,29],[26,31],[30,35]]
   };
   // k1–k3 are the old kids categories, kept so existing products don't break
@@ -210,7 +210,7 @@ body.admin .capedit{display:flex}
     try{localStorage.setItem("slipper-shop-wa",v)}catch(e){}
     return v;
   }
-  function loadCaps(){try{var x=localStorage.getItem("slipper-shop-caps");if(x)return JSON.parse(x)}catch(e){}return [{id:1,pos:"top",title:"shooz.comalaysia",text:"big car"}]}
+  function loadCaps(){try{var x=localStorage.getItem("slipper-shop-caps");if(x)return JSON.parse(x)}catch(e){}return [{id:1,pos:"top",title:"shooz.comalaysia",text:""}]}
   var caps=loadCaps(),capEditId=null;
   function saveCaps(){try{localStorage.setItem("slipper-shop-caps",JSON.stringify(caps))}catch(e){alert("Could not save captions in this browser.")}}
   function applyH(h){if(!h)return;$("hTitle").textContent=h.t;$("hSub").textContent=h.s;document.title=h.t}
