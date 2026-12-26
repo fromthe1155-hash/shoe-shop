@@ -337,12 +337,13 @@ body.admin .capedit{display:flex}
     try{
       var imageUrl=await uploadImage($("fImg").files[0]);
       var row={name:name,category:$("fCat").value,colors:formColors.slice(),price:parseFloat($("fPrice").value)||0,description:$("fDesc").value.trim(),image_url:imageUrl||null};
+      if(!editId){var mins=products.map(p=>p.pos).filter(x=>x!=null);row.sort_order=(mins.length?Math.min.apply(null,mins):1)-1}
       var result;
       if(editId)result=await db.from("products").update(row).eq("id",editId).select().single();
       else result=await db.from("products").insert(row).select().single();
       if(result.error)throw result.error;
       if(editId){var ix=products.findIndex(x=>String(x.id)===String(editId));if(ix>=0)products[ix]=mapRow(result.data)}
-      else products.push(mapRow(result.data));
+      else products.unshift(mapRow(result.data));
       render();$("prodDlg").close();say("Product saved successfully.");
     }catch(err){console.error(err);alert("Could not save product: "+(err.message||"Unknown error"))}
     finally{btn.disabled=false;btn.textContent="Save product"}
